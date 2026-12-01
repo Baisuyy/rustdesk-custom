@@ -103,6 +103,20 @@ jobs:
           ref: "1.5.3"
           submodules: recursive
 
+      - name: Rename applicationId and enable R8 obfuscation
+        run: |
+          sed -i 's/applicationId "com.carriez.flutter_hbb"/applicationId "com.kelibb.assist"/' flutter/android/app/build.gradle
+          sed -i '/proguardFiles getDefaultProguardFile/i\            minifyEnabled true' flutter/android/app/build.gradle
+          printf '%s\n' \
+            '# JNI bridge (Rust looks up by class name, must not rename)' \
+            '-keep class ffi.** { *; }' \
+            '-keep class rustls.platform.verifier.** { *; }' \
+            '-dontwarn rustls.**' \
+            '-keep class com.hjq.permissions.** { *; }' \
+            '-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod' \
+            > flutter/android/app/proguard-rules
+          grep -n "applicationId\|minifyEnabled" flutter/android/app/build.gradle
+
       - name: Install flutter
         uses: subosito/flutter-action@v2
         with:
