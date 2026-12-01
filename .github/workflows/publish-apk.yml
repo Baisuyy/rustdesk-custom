@@ -1,5 +1,9 @@
 name: Publish APK to Release
 
+permissions:
+  actions: read
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
