@@ -150,7 +150,7 @@ jobs:
 
       - name: Install vcpkg dependencies
         env:
-          VCPKG_BINARY_SOURCES: "clear"
+          VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
         run: |
           if ! ./flutter/build_android_deps.sh "arm64-v8a"; then
             find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do
