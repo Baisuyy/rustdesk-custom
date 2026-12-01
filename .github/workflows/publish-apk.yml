@@ -1,0 +1,28 @@
+name: Publish APK to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run id containing rustdesk-custom-apk artifact"
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact from build run
+        run: |
+          gh api /repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}/artifacts --jq '.artifacts[] | select(.name=="rustdesk-custom-apk") | .id' > aid
+          gh api /repos/${{ github.repository }}/actions/artifacts/$(cat aid)/zip > apk.zip
+          unzip apk.zip
+          ls -la *.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload to release
+        run: |
+          gh release upload v1.5.3-custom *.apk --clobber --repo ${{ github.repository }}
+          gh release view v1.5.3-custom --repo ${{ github.repository }} --json assets --jq '.assets[] | .name + "  " + (.size|tostring) + "bytes"'
+        env:
+          GH_TOKEN: ${{ github.token }}
