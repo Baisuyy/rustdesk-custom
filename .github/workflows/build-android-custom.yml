@@ -44,6 +44,11 @@ jobs:
           channel: "stable"
           flutter-version: "3.22.3"
 
+      - name: Fetch missing pubspec patch (exists only on master)
+        run: |
+          curl -fsSL -o .github/patches/flutter_3.22_bridge_pubspec.lock.diff \
+            https://raw.githubusercontent.com/rustdesk/rustdesk/master/.github/patches/flutter_3.22_bridge_pubspec.lock.diff
+
       - name: Install flutter rust bridge deps
         shell: bash
         run: |
